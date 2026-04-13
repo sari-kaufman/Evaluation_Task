@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  # 1. שירות מסד הנתונים
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: game_db
+    ports:
+      - "5432:5432"
+
+  # 2. שירות האפליקציה שלנו (הקוד שכתבנו)
+  app:
+    build: .
+    environment:
+      # אנחנו מעבירים לקוד שלנו את הקישור למסד הנתונים שיצרנו למעלה
+      - DATABASE_URL=postgresql://admin:password123@db:5432/game_db?schema=public
+    depends_on:
+      - db

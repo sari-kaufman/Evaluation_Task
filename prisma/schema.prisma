@@ -1,0 +1,52 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// הגדרת מצבי המשחק האפשריים
+enum GameStatus {
+  Waiting
+  Live
+  Finished
+}
+
+// הגדרת תפקידי המשתתפים האפשריים במשחק
+enum Role {
+  Player
+  Admin
+}
+
+// מודל המייצג משתמש במערכת
+model User {
+  id    Int               @id @default(autoincrement())
+  name  String?
+  games GameParticipant[] // קשר: המשתמש יכול להיות בהרבה משחקים
+}
+
+// מודל המייצג משחק
+model Game {
+  id           Int               @id @default(autoincrement())
+  status       GameStatus        @default(Waiting)
+  participants GameParticipant[] // קשר: במשחק יכולים להיות הרבה משתתפים
+}
+
+// טבלת הקשר: מחברת בין משתמש למשחק ומחזיקה נתונים על ההשתתפות
+model GameParticipant {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  gameId Int
+  role   Role @default(Player)
+  score  Int  @default(0)
+
+  // הגדרת הקשרים בפועל לטבלאות האחרות
+  user User @relation(fields: [userId], references: [id])
+  game Game @relation(fields: [gameId], references: [id])
+
+  // הגבלה: משתמש לא יכול להירשם לאותו משחק פעמיים
+  @@unique([userId, gameId])
+}
